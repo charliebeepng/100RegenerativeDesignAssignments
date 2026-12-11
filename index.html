@@ -211,8 +211,8 @@ sys.forEach(s=>{
   s.rings=rings.map(r=>r[1]);s.R=rings[rings.length-1][1];
   let k=0;
   rings.forEach(([cnt,r],ri)=>{for(let j=0;j<cnt;j++){const m=s.members[k++];m.rad=r;m.a0=-Math.PI/2+(j+(ri?.5:0))*2*Math.PI/cnt;m.s=s}});
-  mk('circle',{class:'halo',cx:s.x,cy:s.y,r:s.R+95},L.halo);
-  s.rings.forEach((r,ri)=>mk('circle',{class:'orbit'+((s.i+ri)%2?' rev':''),cx:s.x,cy:s.y,r},L.orbit));
+  s.deco=[mk('circle',{class:'halo',cx:s.x,cy:s.y,r:s.R+95},L.halo)];
+  s.rings.forEach((r,ri)=>s.deco.push(mk('circle',{class:'orbit'+((s.i+ri)%2?' rev':''),cx:s.x,cy:s.y,r},L.orbit)));
   const g=mk('g',{class:'sun',tabindex:0,role:'button','aria-label':'Chapter '+s.roman+', '+s.name+': zoom in'},L.sun);
   mk('circle',{r:74,fill:'#cccf50'},g);
   const nm=wrap(s.name.toUpperCase(),11);
@@ -399,9 +399,10 @@ svg.addEventListener('click',e=>{if(!moved&&e.target===svg&&sel)close()});
 /* --- frame --- */
 function home(n){const a=n.a0;return[n.s.x+Math.cos(a)*n.rad,n.s.y+Math.sin(a)*n.rad]}
 let T=0;
-function pos(n){if(n.x==null){const h=home(n);n.x=h[0];n.y=h[1]}const A=4.6/view.k,a=T*(n.s.i%2?-.45:.45)*(1+(n.n%5)*.08)+n.n*2.1;return[n.x+Math.cos(a)*A,n.y+Math.sin(a)*A]}
+function pos(n){if(n.x==null){const h=home(n);n.x=h[0];n.y=h[1]}const A=3.5/view.k,a=T*(n.s.i%2?-.45:.45)*(1+(n.n%5)*.08)+n.n*2.1,o=chOff(n.s);return[n.x+o[0]+Math.cos(a)*A,n.y+o[1]+Math.sin(a)*A]}
+function chOff(s){const A=9/view.k,a=T*(s.i%2?-.22:.22)+s.i*1.3;return[Math.cos(a)*A,Math.sin(a)*A]}
 function relax(){
-  const k0=Math.max(fitK(),.16),ns=1/k0**.7,ss=Math.max(1,1/k0**.55),pad=9/k0;
+  const k0=Math.max(fitK(),.16),ns=1/k0**.7,ss=Math.max(1,1/k0**.55),pad=9/k0,xpad=20/k0;
   svg.classList.add('measure');
   nodes.forEach(n=>{const h=home(n);n.x=h[0];n.y=h[1];n.hx=h[0];n.hy=h[1];n.k0=k0;let b;try{b=n.inner.getBBox()}catch(e){b={x:-50,y:-10,width:100,height:40}}n.bb={x:b.x*ns-pad/2,y:b.y*ns-pad/2,w:b.width*ns+pad,h:b.height*ns+pad}});
   svg.classList.remove('measure');
@@ -410,7 +411,7 @@ function relax(){
   for(let it=0;it<360;it++){
     for(let i=0;i<nodes.length;i++){const a=nodes[i],A=box(a);
       for(let j=i+1;j<nodes.length;j++){const b=nodes[j],B=box(b);
-        const ox=Math.min(A[2],B[2])-Math.max(A[0],B[0]),oy=Math.min(A[3],B[3])-Math.max(A[1],B[1]);
+        const m=a.c!==b.c?xpad:0,ox=Math.min(A[2],B[2])-Math.max(A[0],B[0])+m,oy=Math.min(A[3],B[3])-Math.max(A[1],B[1])+m;
         if(ox>0&&oy>0){
           if(ox<oy){const d=(a.x<b.x?-1:1)*ox*.5;a.x+=d;b.x-=d}else{const d=(a.y<b.y?-1:1)*oy*.5;a.y+=d;b.y-=d}
           A[0]=a.x+a.bb.x;A[1]=a.y+a.bb.y;A[2]=A[0]+a.bb.w;A[3]=A[1]+a.bb.h;
@@ -485,7 +486,7 @@ function frame(t){
     world.setAttribute('transform',`translate(${W/2-view.x*view.k},${H/2-view.y*view.k}) scale(${view.k})`);
     const ns=1/view.k**.7,ss=Math.max(1,1/view.k**.55),ls=1/view.k**.85;
     svg.classList.toggle('near',view.k>=1.05);svg.classList.toggle('far',view.k<.16);
-    sys.forEach(s=>s.g.setAttribute('transform',`translate(${s.x},${s.y}) scale(${ss})`));
+    sys.forEach(s=>{const o=chOff(s);s.g.setAttribute('transform',`translate(${s.x+o[0]},${s.y+o[1]}) scale(${ss})`);const tr=`translate(${o[0].toFixed(1)},${o[1].toFixed(1)})`;s.deco.forEach(e=>e.setAttribute('transform',tr))});
     nodes.forEach(n=>{const[x,y]=pos(n);n.px=x;n.py=y;n.el.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)})`);if(lastK!==view.k)n.inner.setAttribute('transform',`scale(${ns})`)});
     links.forEach(l=>{
       if(!l.v)return;
