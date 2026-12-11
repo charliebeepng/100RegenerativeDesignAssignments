@@ -435,7 +435,7 @@ function uiRects(){
   const out=[];
   for(const sel of ['header h1','header .sub','#find','#ftog','#tools','#filters']){const e=$(sel);if(!e||e.hidden)continue;const r=e.getBoundingClientRect();if(!r.width)continue;
     out.push([view.x+(r.left-W/2-6)/view.k,view.y+(r.top-H/2-6)/view.k,view.x+(r.right-W/2+6)/view.k,view.y+(r.bottom-H/2+6)/view.k])}
-  if(W<=700){const e=16/view.k,L=view.x-W/2/view.k,R=view.x+W/2/view.k,T0=view.y-H/2/view.k,B0=view.y+H/2/view.k;out.push([L-1e5,T0-1e5,L+e,B0+1e5],[R-e,T0-1e5,R+1e5,B0+1e5])}
+  if(W<=700){const e=6/view.k,L=view.x-W/2/view.k,R=view.x+W/2/view.k,T0=view.y-H/2/view.k,B0=view.y+H/2/view.k;out.push([L-1e5,T0-1e5,L+e,B0+1e5],[R-e,T0-1e5,R+1e5,B0+1e5])}
   return out;
 }
 const hits=(b,p)=>b[0]<p[2]&&b[2]>p[0]&&b[1]<p[3]&&b[3]>p[1];
@@ -507,12 +507,13 @@ function frame(t){
   requestAnimationFrame(frame);
 }
 let rt;addEventListener('resize',()=>{W=innerWidth;H=innerHeight;dirty=true;clearTimeout(rt);rt=setTimeout(()=>{relax()},250)});
+function start(){if(W<=700&&sys[0]){const s=sys[0],k=clampK(W/(2*(s.R+20))),sy=TOP()+(H-TOP()-BOT())*.4;go({x:s.x+15,y:s.y+(H/2-sy)/k,k},false)}else fit(false)}
 applyFilters();
 fit(false);
 relax();
-fit(false);
+start();
 let touched=false;svg.addEventListener('pointerdown',()=>touched=true);svg.addEventListener('wheel',()=>touched=true);
-try{document.fonts.ready.then(()=>{relax();if(!touched&&!sel&&!location.hash)fit(false)})}catch(e){}
+try{document.fonts.ready.then(()=>{relax();if(!touched&&!sel&&!location.hash)start()})}catch(e){}
 const hn=location.hash.match(/^#a(\d+)$/);
 requestAnimationFrame(t=>{lastT=t;frame(t);if(hn&&byN[+hn[1]])open(+hn[1],true)});
 addEventListener('hashchange',()=>{const m=location.hash.match(/^#a(\d+)$/);if(m&&byN[+m[1]]&&byN[+m[1]]!==sel)open(+m[1],true)});
