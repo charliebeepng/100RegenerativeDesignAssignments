@@ -18,7 +18,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 #map{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #map.drag{cursor:grabbing}
 /* map */
-.orbit{fill:none;stroke:#fff;stroke-opacity:.3;stroke-dasharray:1 7;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.orbit{fill:none;stroke:#fff;stroke-opacity:.3;stroke-dasharray:1 7;stroke-linecap:round;vector-effect:non-scaling-stroke;animation:orb 6s linear infinite}
+.orbit.rev{animation-direction:reverse}
+@keyframes orb{to{stroke-dashoffset:-16}}
+@media(prefers-reduced-motion:reduce){.orbit{animation:none}}
 .halo{fill:url(#hatch);stroke:#fff;stroke-opacity:.12;vector-effect:non-scaling-stroke}
 .path{fill:none;stroke:#fff;stroke-opacity:.14;stroke-dasharray:2 10;vector-effect:non-scaling-stroke}
 .link{fill:none;stroke:#fff;stroke-opacity:.3;stroke-width:.8;vector-effect:non-scaling-stroke;transition:stroke-opacity .3s,opacity .4s}
@@ -209,7 +212,7 @@ sys.forEach(s=>{
   let k=0;
   rings.forEach(([cnt,r],ri)=>{for(let j=0;j<cnt;j++){const m=s.members[k++];m.rad=r;m.a0=-Math.PI/2+(j+(ri?.5:0))*2*Math.PI/cnt;m.s=s}});
   mk('circle',{class:'halo',cx:s.x,cy:s.y,r:s.R+95},L.halo);
-  s.rings.forEach(r=>mk('circle',{class:'orbit',cx:s.x,cy:s.y,r},L.orbit));
+  s.rings.forEach((r,ri)=>mk('circle',{class:'orbit'+((s.i+ri)%2?' rev':''),cx:s.x,cy:s.y,r},L.orbit));
   const g=mk('g',{class:'sun',tabindex:0,role:'button','aria-label':'Chapter '+s.roman+', '+s.name+': zoom in'},L.sun);
   mk('circle',{r:74,fill:'#cccf50'},g);
   const nm=wrap(s.name.toUpperCase(),11);
@@ -375,7 +378,7 @@ $('#search').addEventListener('keydown',e=>{if(e.key==='Enter'){const q=query.tr
 
 /* --- tools --- */
 const rb=null;if(rb)rb.onclick=()=>{const on=rb.getAttribute('aria-pressed')!=='true';rb.setAttribute('aria-pressed',on);svg.classList.toggle('all',on);dirty=true};
-let drifting=false;
+let drifting=!reduce;
 $('#rand').onclick=()=>{const pool=nodes.filter(n=>n.v&&n!==sel);if(!pool.length)return;open(pool[Math.floor(Math.random()*pool.length)].n,true)};
 const zoomAt=(f,cx=W/2,cy=H/2)=>{const k=clampK(view.k*f);const wx=view.x+(cx-W/2)/view.k,wy=view.y+(cy-H/2)/view.k;go({k,x:wx-(cx-W/2)/k,y:wy-(cy-H/2)/k},true)};
 $('#zin').onclick=()=>zoomAt(1.5);$('#zout').onclick=()=>zoomAt(1/1.5);$('#fit').onclick=()=>fit(true);
@@ -396,7 +399,7 @@ svg.addEventListener('click',e=>{if(!moved&&e.target===svg&&sel)close()});
 /* --- frame --- */
 function home(n){const a=n.a0;return[n.s.x+Math.cos(a)*n.rad,n.s.y+Math.sin(a)*n.rad]}
 let T=0;
-function pos(n){if(n.x==null){const h=home(n);n.x=h[0];n.y=h[1]}return[n.x+Math.sin(T*.35+n.n*1.7)*5,n.y+Math.cos(T*.3+n.n*2.3)*5]}
+function pos(n){if(n.x==null){const h=home(n);n.x=h[0];n.y=h[1]}const A=3.2/view.k,a=T*(n.s.i%2?-.45:.45)*(1+(n.n%5)*.08)+n.n*2.1;return[n.x+Math.cos(a)*A,n.y+Math.sin(a)*A]}
 function relax(){
   const k0=Math.max(fitK(),.16),ns=1/k0**.7,ss=Math.max(1,1/k0**.55),pad=7/k0;
   svg.classList.add('measure');
