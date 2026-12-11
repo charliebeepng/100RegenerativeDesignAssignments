@@ -263,7 +263,15 @@ let W=innerWidth,H=innerHeight,moved=false,hover=null,sel=null,query='';
 const bounds=tall?{x0:-1250,y0:-2450,x1:1250,y1:2450}:{x0:-2420,y0:-1440,x1:2420,y1:1440};
 const TOP=()=>{const r=$('header .sub'),f=$('#find');let t=W<=700?140:150;try{const e=$('#blurb');t=Math.max(e.getBoundingClientRect().bottom,f.getBoundingClientRect().bottom)+14}catch(e){}return t},BOT=()=>{try{return H-$('#bar').getBoundingClientRect().top+14}catch(e){return 84}};
 function fitK(){return Math.min((W-24)/(bounds.x1-bounds.x0),(H-TOP()-BOT())/(bounds.y1-bounds.y0))}
-function fit(anim){const k=fitK();go({x:(bounds.x0+bounds.x1)/2,y:(bounds.y0+bounds.y1)/2-(TOP()-BOT())/2/k,k},anim)}
+function fit(anim){
+  let k=fitK(),b=bounds;
+  if(nodes[0]&&nodes[0].bb){const k0=nodes[0].k0||Math.max(fitK(),.16);
+    for(let it=0;it<6;it++){const f=(k0/k)**.7;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+      nodes.forEach(n=>{if(!n.v)return;x0=Math.min(x0,n.x+n.bb.x*f);y0=Math.min(y0,n.y+n.bb.y*f);x1=Math.max(x1,n.x+(n.bb.x+n.bb.w)*f);y1=Math.max(y1,n.y+(n.bb.y+n.bb.h)*f)});
+      const ss=Math.max(1,1/k**.55);sys.forEach(s=>{const r=80*ss;x0=Math.min(x0,s.x-r);y0=Math.min(y0,s.y-r);x1=Math.max(x1,s.x+r);y1=Math.max(y1,s.y+r)});
+      b={x0,y0,x1,y1};k=Math.min((W-24)/(x1-x0),(H-TOP()-BOT())/(y1-y0))}
+    if(k<fitK()){k=fitK();b=bounds}}
+  go({x:(b.x0+b.x1)/2,y:(b.y0+b.y1)/2-(TOP()-BOT())/2/k,k},anim)}
 let anim=null;
 function go(t,a){if(!a||reduce){Object.assign(view,t);dirty=true;return}const f={...view},t0=performance.now();anim={f,t,t0}}
 function panelOffset(){const p=$('#panel');if(!p.classList.contains('open'))return[0,0];return W<=700?[0,-H*.33]:[-Math.min(460,W)/2,0]}
@@ -392,7 +400,7 @@ function pos(n){if(n.x==null){const h=home(n);n.x=h[0];n.y=h[1]}return[n.x+Math.
 function relax(){
   const k0=Math.max(fitK(),.16),ns=1/k0**.7,ss=Math.max(1,1/k0**.55),pad=7/k0;
   svg.classList.add('measure');
-  nodes.forEach(n=>{const h=home(n);n.x=h[0];n.y=h[1];n.hx=h[0];n.hy=h[1];let b;try{b=n.inner.getBBox()}catch(e){b={x:-50,y:-10,width:100,height:40}}n.bb={x:b.x*ns-pad/2,y:b.y*ns-pad/2,w:b.width*ns+pad,h:b.height*ns+pad}});
+  nodes.forEach(n=>{const h=home(n);n.x=h[0];n.y=h[1];n.hx=h[0];n.hy=h[1];n.k0=k0;let b;try{b=n.inner.getBBox()}catch(e){b={x:-50,y:-10,width:100,height:40}}n.bb={x:b.x*ns-pad/2,y:b.y*ns-pad/2,w:b.width*ns+pad,h:b.height*ns+pad}});
   svg.classList.remove('measure');
   const box=n=>[n.x+n.bb.x,n.y+n.bb.y,n.x+n.bb.x+n.bb.w,n.y+n.bb.y+n.bb.h];
   let extra=0;
@@ -494,7 +502,9 @@ let rt;addEventListener('resize',()=>{W=innerWidth;H=innerHeight;dirty=true;clea
 applyFilters();
 fit(false);
 relax();
-try{document.fonts.ready.then(()=>{relax()})}catch(e){}
+fit(false);
+let touched=false;svg.addEventListener('pointerdown',()=>touched=true);svg.addEventListener('wheel',()=>touched=true);
+try{document.fonts.ready.then(()=>{relax();if(!touched&&!sel&&!location.hash)fit(false)})}catch(e){}
 const hn=location.hash.match(/^#a(\d+)$/);
 requestAnimationFrame(t=>{lastT=t;frame(t);if(hn&&byN[+hn[1]])open(+hn[1],true)});
 addEventListener('hashchange',()=>{const m=location.hash.match(/^#a(\d+)$/);if(m&&byN[+m[1]]&&byN[+m[1]]!==sel)open(+m[1],true)});
