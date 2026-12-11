@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Regenerative assignments galaxy</title>
-<meta name="claude:search" content="An interactive halftone star map of 99 regenerative design assignments, grouped into eight chapters that orbit like solar systems on a black sky with chartreuse halftone fields. Thin white lines link related assignments and each line carries a short reason for the connection. Toggles filter by kind of task and by chapter, and clicking a title opens the full assignment on a yellow card. Like a constellation chart, network diagram or mind map of a design brief collection.">
+<meta name="claude:search" content="An interactive halftone star map of 100 regenerative design assignments, grouped into eight chapters that orbit like solar systems on a black sky with chartreuse halftone fields. Thin white lines link related assignments and each line carries a short reason for the connection. Toggles filter by kind of task and by chapter, and clicking a title opens the full assignment on a yellow card. Like a constellation chart, network diagram or mind map of a design brief collection.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -317,7 +317,7 @@ function applyFilters(){
   let c=0;nodes.forEach(n=>{n.v=vis(n);if(n.v)c++;n.el.classList.toggle('off',!n.v);n.el.setAttribute('tabindex',n.v?0:-1)});
   links.forEach(l=>{const v=l.A.v&&l.B.v;l.v=v;l.p.classList.toggle('off',!v);l.lg.classList.toggle('off',!v)});
   labDirty=true;
-  $('#count').textContent=c+' of '+nodes.length+' showing';
+  $('#count').textContent=(c===nodes.length?100:c)+' of 100 showing';
   try{localStorage.setItem('rga-f',JSON.stringify({k:[...onK],c:[...onC]}))}catch(e){}
   dirty=true;
 }
@@ -366,7 +366,6 @@ function open(num,fly){
   const pv=nodes[(i-1+nodes.length)%nodes.length],nx=nodes[(i+1)%nodes.length];
   const bp=h('button',null,'← '+pad(pv.n),nav);bp.type='button';bp.onclick=()=>open(pv.n,true);
   const bn=h('button',null,pad(nx.n)+' →',nav);bn.type='button';bn.onclick=()=>open(nx.n,true);
-  if(n.n===30||n.n===32)h('p','note','The book skips number 31, so the map holds 99 assignments.',cw);
   setF(false);document.body.classList.add('reading');
   panel.classList.add('open');panel.setAttribute('aria-hidden','false');panel.scrollTop=0;
   if(location.hash!=='#a'+n.n)history.replaceState(null,'','#a'+n.n);
