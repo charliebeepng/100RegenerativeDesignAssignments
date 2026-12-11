@@ -399,9 +399,9 @@ svg.addEventListener('click',e=>{if(!moved&&e.target===svg&&sel)close()});
 /* --- frame --- */
 function home(n){const a=n.a0;return[n.s.x+Math.cos(a)*n.rad,n.s.y+Math.sin(a)*n.rad]}
 let T=0;
-function pos(n){if(n.x==null){const h=home(n);n.x=h[0];n.y=h[1]}const A=3.2/view.k,a=T*(n.s.i%2?-.45:.45)*(1+(n.n%5)*.08)+n.n*2.1;return[n.x+Math.cos(a)*A,n.y+Math.sin(a)*A]}
+function pos(n){if(n.x==null){const h=home(n);n.x=h[0];n.y=h[1]}const A=4.6/view.k,a=T*(n.s.i%2?-.45:.45)*(1+(n.n%5)*.08)+n.n*2.1;return[n.x+Math.cos(a)*A,n.y+Math.sin(a)*A]}
 function relax(){
-  const k0=Math.max(fitK(),.16),ns=1/k0**.7,ss=Math.max(1,1/k0**.55),pad=7/k0;
+  const k0=Math.max(fitK(),.16),ns=1/k0**.7,ss=Math.max(1,1/k0**.55),pad=9/k0;
   svg.classList.add('measure');
   nodes.forEach(n=>{const h=home(n);n.x=h[0];n.y=h[1];n.hx=h[0];n.hy=h[1];n.k0=k0;let b;try{b=n.inner.getBBox()}catch(e){b={x:-50,y:-10,width:100,height:40}}n.bb={x:b.x*ns-pad/2,y:b.y*ns-pad/2,w:b.width*ns+pad,h:b.height*ns+pad}});
   svg.classList.remove('measure');
