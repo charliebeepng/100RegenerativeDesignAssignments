@@ -131,7 +131,7 @@ h1{color:#f3f3f0}
   .narrow{display:inline}
   #count{display:none}
   #filters{max-height:calc(100% - 210px)}
-  #find{top:82px;left:16px;right:16px}
+  #find{display:none}
   #search{width:100%}
   #panel{top:auto;height:78%;width:100%;transform:translateY(105%);background:rgba(5,5,5,.96);border-top:1px solid rgba(255,255,255,.2);border-radius:16px 16px 0 0}
   #panel.open{transform:none}
@@ -200,7 +200,7 @@ function wrap(s,w){const out=[];let line='';for(const word of s.split(' ')){if(l
 /* --- systems --- */
 
 const tall=innerHeight>innerWidth*1.15;
-const C=tall?[[-600,-1750],[620,-1650],[640,-520],[-620,-560],[-640,600],[600,640],[620,1780],[-600,1760]]:[[-1750,-560],[-600,-720],[520,-520],[1700,-680],[1780,600],[620,720],[-560,580],[-1720,700]];
+const C=tall?[[-540,-1600],[560,-1520],[570,-470],[-550,-500],[-570,540],[540,580],[560,1620],[-540,1600]]:[[-1750,-560],[-600,-720],[520,-520],[1700,-680],[1780,600],[620,720],[-560,580],[-1720,700]];
 const nodes=D.nodes, byN={};nodes.forEach(n=>byN[n.n]=n);
 const sys=D.chapters.map((c,i)=>({i,roman:c[0],name:c[1],x:C[i][0],y:C[i][1],members:nodes.filter(n=>n.c===i),w:(i%2?-1:1)*(0.009+0.003*(i%3)),a:0}));
 sys.forEach(s=>{
@@ -264,11 +264,13 @@ const links=D.links.map(([a,b,why],i)=>{
 const view={x:0,y:0,k:.3};
 let W=innerWidth,H=innerHeight,moved=false,hover=null,sel=null,query='';
 const bounds=tall?{x0:-1250,y0:-2450,x1:1250,y1:2450}:{x0:-2420,y0:-1440,x1:2420,y1:1440};
-const TOP=()=>{const r=$('header .sub'),f=$('#find');let t=W<=700?140:150;try{const e=$('#blurb');t=Math.max(e.getBoundingClientRect().bottom,f.getBoundingClientRect().bottom)+14}catch(e){}return t},BOT=()=>{try{return H-$('#bar').getBoundingClientRect().top+14}catch(e){return 84}};
+const TOP=()=>{const r=$('header .sub'),f=$('#find');let t=W<=700?90:150;try{const e=W<=700?$('header h1'):$('#blurb');t=Math.max(e.getBoundingClientRect().bottom,W<=700?0:f.getBoundingClientRect().bottom)+14}catch(e){}return t},BOT=()=>{try{return H-$('#bar').getBoundingClientRect().top+14}catch(e){return 84}};
 function fitK(){return Math.min((W-24)/(bounds.x1-bounds.x0),(H-TOP()-BOT())/(bounds.y1-bounds.y0))}
 function fit(anim){
   let k=fitK(),b=bounds;
-  if(nodes[0]&&nodes[0].bb){const k0=nodes[0].k0||Math.max(fitK(),.16);
+  if(W<=700&&nodes[0]){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;nodes.forEach(n=>{if(!n.v)return;x0=Math.min(x0,n.x);y0=Math.min(y0,n.y);x1=Math.max(x1,n.x);y1=Math.max(y1,n.y)});sys.forEach(s=>{x0=Math.min(x0,s.x-s.R);y0=Math.min(y0,s.y-s.R);x1=Math.max(x1,s.x+s.R);y1=Math.max(y1,s.y+s.R)});
+    k=Math.min((W-24-40)/(x1-x0),(H-TOP()-BOT()-30)/(y1-y0));b={x0,y0:y0,x1,y1:y1+30/k}}
+  else if(nodes[0]&&nodes[0].bb){const k0=nodes[0].k0||Math.max(fitK(),.16);
     for(let it=0;it<6;it++){const f=(k0/k)**.7;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
       nodes.forEach(n=>{if(!n.v)return;x0=Math.min(x0,n.x+n.bb.x*f);y0=Math.min(y0,n.y+n.bb.y*f);x1=Math.max(x1,n.x+(n.bb.x+n.bb.w)*f);y1=Math.max(y1,n.y+(n.bb.y+n.bb.h)*f)});
       const ss=Math.max(1,1/k**.55);sys.forEach(s=>{const r=80*ss;x0=Math.min(x0,s.x-r);y0=Math.min(y0,s.y-r);x1=Math.max(x1,s.x+r);y1=Math.max(y1,s.y+r)});
@@ -401,8 +403,9 @@ function home(n){const a=n.a0;return[n.s.x+Math.cos(a)*n.rad,n.s.y+Math.sin(a)*n
 let T=0;
 function pos(n){if(n.x==null){const h=home(n);n.x=h[0];n.y=h[1]}const A=3.5/view.k,a=T*(n.s.i%2?-.45:.45)*(1+(n.n%5)*.08)+n.n*2.1,o=chOff(n.s);return[n.x+o[0]+Math.cos(a)*A,n.y+o[1]+Math.sin(a)*A]}
 function chOff(s){const A=9/view.k,a=T*(s.i%2?-.22:.22)+s.i*1.3;return[Math.cos(a)*A,Math.sin(a)*A]}
+let K0=.16;
 function relax(){
-  const k0=Math.max(fitK(),.16),ns=1/k0**.7,ss=Math.max(1,1/k0**.55),pad=9/k0,xpad=20/k0;
+  const k0=K0=W<=700?Math.max(fitK(),.28):Math.max(fitK(),.16),ns=1/k0**.7,ss=Math.max(1,1/k0**.55),pad=9/k0,xpad=20/k0;
   svg.classList.add('measure');
   nodes.forEach(n=>{const h=home(n);n.x=h[0];n.y=h[1];n.hx=h[0];n.hy=h[1];n.k0=k0;let b;try{b=n.inner.getBBox()}catch(e){b={x:-50,y:-10,width:100,height:40}}n.bb={x:b.x*ns-pad/2,y:b.y*ns-pad/2,w:b.width*ns+pad,h:b.height*ns+pad}});
   svg.classList.remove('measure');
@@ -432,13 +435,14 @@ function uiRects(){
   const out=[];
   for(const sel of ['header h1','header .sub','#find','#ftog','#tools','#filters']){const e=$(sel);if(!e||e.hidden)continue;const r=e.getBoundingClientRect();if(!r.width)continue;
     out.push([view.x+(r.left-W/2-6)/view.k,view.y+(r.top-H/2-6)/view.k,view.x+(r.right-W/2+6)/view.k,view.y+(r.bottom-H/2+6)/view.k])}
+  if(W<=700){const e=16/view.k,L=view.x-W/2/view.k,R=view.x+W/2/view.k,T0=view.y-H/2/view.k,B0=view.y+H/2/view.k;out.push([L-1e5,T0-1e5,L+e,B0+1e5],[R-e,T0-1e5,R+1e5,B0+1e5])}
   return out;
 }
 const hits=(b,p)=>b[0]<p[2]&&b[2]>p[0]&&b[1]<p[3]&&b[3]>p[1];
 const TS=[.5,.42,.58,.34,.66,.26,.74,.18,.82,.12,.88];
 let lastVK='',labDirty=true;
 function cullNodes(ns,ss){
-  const f=ns/(1/Math.max(fitK(),.16)**.7);
+  const f=ns*K0**.7;
   const placed=uiRects();
   sys.forEach(s=>{const r=76*ss;placed.push([s.x-r,s.y-r,s.x+r,s.y+r])});
   const order=nodes.filter(n=>n.v&&n.bb).sort((a,b)=>(b.el.classList.contains('hot')-a.el.classList.contains('hot'))||(b===sel)-(a===sel)||(b.links.length-a.links.length)||(a.n-b.n));
@@ -455,7 +459,7 @@ function cullNodes(ns,ss){
 function cull(ns,ls,ss){
   const showAll=svg.classList.contains('all')||svg.classList.contains('near');
   const focus=svg.classList.contains('focus');
-  const f=ns/(1/Math.max(fitK(),.16)**.7);
+  const f=ns*K0**.7;
   const placed=uiRects();
   const soft=[];
   nodes.forEach(n=>{if(n.v&&n.bb&&n.lab!==false){const bx=[n.px+n.bb.x*f,n.py+n.bb.y*f,n.px+(n.bb.x+n.bb.w)*f,n.py+(n.bb.y+n.bb.h)*f];(!focus||n.el.classList.contains('hot')?placed:soft).push(bx)}});
@@ -485,7 +489,7 @@ function frame(t){
     dirty=false;
     world.setAttribute('transform',`translate(${W/2-view.x*view.k},${H/2-view.y*view.k}) scale(${view.k})`);
     const ns=1/view.k**.7,ss=Math.max(1,1/view.k**.55),ls=1/view.k**.85;
-    svg.classList.toggle('near',view.k>=1.05);svg.classList.toggle('far',view.k<.16);
+    svg.classList.toggle('near',view.k>=1.05);svg.classList.toggle('far',view.k<(W<=700?.1:.16));
     sys.forEach(s=>{const o=chOff(s);s.g.setAttribute('transform',`translate(${s.x+o[0]},${s.y+o[1]}) scale(${ss})`);const tr=`translate(${o[0].toFixed(1)},${o[1].toFixed(1)})`;s.deco.forEach(e=>e.setAttribute('transform',tr))});
     nodes.forEach(n=>{const[x,y]=pos(n);n.px=x;n.py=y;n.el.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)})`);if(lastK!==view.k)n.inner.setAttribute('transform',`scale(${ns})`)});
     links.forEach(l=>{
