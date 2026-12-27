@@ -8,8 +8,10 @@ The site is a single self-contained `index.html` with no build step.
 
 ## Sphere version
 
-A second way to explore the same assignments lives in `sphere/`: a sphere of circles you can turn and zoom. Each chapter opens as its own ring of circles or as cards, and each assignment opens as a card beside the map.
+A second way to explore the same assignments lives in `100-regenerative-assignments-map/`: a sphere of circles you can turn and zoom. Each chapter opens as its own ring of circles or as cards, and each assignment opens as a card beside the map.
 
-Live site: https://charliebeepng.github.io/100RegenerativeDesignAssignments/sphere/
+Live site: https://charliebeepng.github.io/100RegenerativeDesignAssignments/100-regenerative-assignments-map/
 
-It is plain HTML with its pictures in `sphere/img/`, and has no build step. `sphere/image-credits.md` lists the pictures taken from the Public Domain Image Archive.
+It is plain HTML with its pictures in `100-regenerative-assignments-map/img/`, and has no build step. `100-regenerative-assignments-map/image-credits.md` lists the pictures taken from the Public Domain Image Archive.
+
+The old address, `sphere/`, forwards to the new one.
