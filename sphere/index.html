@@ -30,7 +30,6 @@ h1{font-size:16px;font-weight:600;letter-spacing:-.015em;margin-right:auto;point
 #rings{position:fixed;z-index:2;left:0;bottom:50px;padding:12px 40px 6px var(--g);display:flex;flex-direction:column;background:radial-gradient(130% 110% at 0 60%,var(--bg) 62%,transparent);opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .25s,visibility .25s,transform .25s}
 #rings.open{opacity:1;visibility:visible;transform:none}
 #rings button{min-height:36px;white-space:nowrap;font-weight:500;letter-spacing:-.01em;color:var(--mid);transition:color .2s}
-#rings button:hover,#rings [aria-pressed=true]{color:var(--ink)}
 #deck,#mode,#fc{display:none}
 /* index */
 #index{position:fixed;inset:0;z-index:3;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding:0 var(--g) 80px;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
@@ -41,7 +40,6 @@ h1{font-size:16px;font-weight:600;letter-spacing:-.015em;margin-right:auto;point
 #kinds{display:flex;flex-wrap:wrap;gap:0 22px;margin:8px 0 44px}
 #kinds button{min-height:38px;font-size:14px;font-weight:500;color:var(--mid)}
 #kinds button{display:flex;align-items:center;gap:8px}#kinds canvas{width:18px;height:18px}
-#kinds button:hover,#kinds [aria-pressed=true]{color:var(--ink)}
 #kinds [aria-pressed=true]{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
 #list{columns:4 260px;column-gap:36px}
 #list section{break-inside:avoid-column;margin-bottom:44px}
@@ -445,7 +443,7 @@ function frame(t){raf=0;if(hush&&t!==hush)return;pace3(t-last);jobs.clear();cons
   for(let i=opens.length;i--;){const b=opens[i];b.g=Math.min(1,b.g+(b===now?1:-2.2)*(c?1:dt/850));if(b.g<=0)opens.splice(i,1)}
   fade+=((hot?.3:1)-fade)*e;
   const grown=n=>smooth((age-n)/700);
-  for(const n of N){const p=n.v=f(...n.p),g=grown(900+n.i*11);n.f=p[2];n.px=X+p[0]*R;n.py=Y-p[1]*R;n.see=smooth((p[2]-.02)/.2);n.g=g;
+  for(const n of N){const p=n.v=f(...n.p),g=grown(900+n.i*11);n.f=p[2];n.px=X+p[0]*R;n.py=Y-p[1]*R;n.see=smooth((p[2]-.02)/.2);n.grown=g;
     /* what has been saved stands off the surface */
     n.up=(n.up||0)+((saved.has(n.n)?1:0)-(n.up||0))*ez(220);const k=1+.13*n.up;n.rr=n.a*R*g;n.bx=X+p[0]*R*k;n.by=Y-p[1]*R*k;
     /* near enough, a circle holds its picture */
@@ -461,7 +459,7 @@ function frame(t){raf=0;if(hush&&t!==hush)return;pace3(t-last);jobs.clear();cons
   for(const n of N){n.ox+=(n.tx-n.bx-n.ox)*e;n.oy+=(n.ty-n.by-n.oy)*e;if(n.rw<.5&&!n.rt)n.ox=n.oy=0;n.x=n.bx+n.ox;n.y=n.by+n.oy}
   x.setTransform(Q,0,0,Q,0,0);x.globalAlpha=1;x.fillStyle=BG;x.fillRect(0,0,W,H);x.lineCap=x.lineJoin='round';
   ball(f,X,Y,R,age,grown,rel);lettering(f,z,X,Y,R,age);
-  const L=N.filter(n=>n.rw<4&&n.see>.01&&n.g>0).sort((a,b)=>a.up-b.up||a.f-b.f);for(const n of L)if(seen(n))place3(n,rel,X,Y,R);
+  const L=N.filter(n=>n.rw<4&&n.see>.01&&n.grown>0).sort((a,b)=>a.up-b.up||a.f-b.f);for(const n of L)if(seen(n))place3(n,rel,X,Y,R);
   threads();
   for(const n of N)if(n.rw>3&&n!==hot){stalk(n);rim(n,rel)}if(hot){stalk(hot);rim(hot,rel)}
   for(const n of N)if(n.rw>=4&&n!==hot)shown3(n);if(hot&&hot.rw>=4)shown3(hot);
@@ -481,7 +479,7 @@ function ball(f,X,Y,R,age,grown,rel){const P=new Map,put=(o,w,fill)=>{const q=Ma
 /* a mark, kept as a small picture so that it can lie flat on the ball */
 const FLAT=new Map;function flat(n,ink){const k=n.n+ink;let c=FLAT.get(k);if(!c){c=document.createElement('canvas');c.width=c.height=136;const g=c.getContext('2d');g.setTransform(4,0,0,4,0,0);icon(g,n,17,17,16.5,ink);FLAT.set(k,c)}return c}
 /* an assignment is a circle on the surface. Saved, it is a black disc that stands out from it */
-function place3(n,rel,X,Y,R){const v=n.v,up=n.up,k=1+.13*up,a=n.a*n.g,on=rel.includes(n),o=n.o*n.see;if(up>.02){x.globalAlpha=n.o*n.see*.8;x.strokeStyle=INK;x.lineWidth=.8;x.beginPath();ring(x,v,a,X,Y,R);x.stroke();x.lineWidth=1.4;x.beginPath();x.moveTo(n.px,n.py);x.lineTo(n.bx,n.by);x.stroke()}
+function place3(n,rel,X,Y,R){const v=n.v,up=n.up,k=1+.13*up,a=n.a*n.grown,on=rel.includes(n),o=n.o*n.see;if(up>.02){x.globalAlpha=n.o*n.see*.8;x.strokeStyle=INK;x.lineWidth=.8;x.beginPath();ring(x,v,a,X,Y,R);x.stroke();x.lineWidth=1.4;x.beginPath();x.moveTo(n.px,n.py);x.lineTo(n.bx,n.by);x.stroke()}
   x.beginPath();ring(x,v,a*(1-.12*up),X,Y,R,k);x.globalAlpha=n.see;x.fillStyle=BG;x.fill();if(up>.02){x.globalAlpha=o*up;x.fillStyle=INK;x.fill()}x.globalAlpha=(up>.5?n.o:n.o*(.45+.55*n.see));x.strokeStyle=INK;x.lineWidth=on?2:1.05;x.stroke();
   /* what is inside lies on the ball too, and narrows as it turns away */
   const pic=n.S>36?sprite(n,n.S):null,s=pic?n.S:n.d*(1-.12*up);if(s<5||o<.03)return;const c=Math.max(.02,Math.abs(v[2])),t=Math.atan2(-v[1],v[0]),C=Math.cos(t),S=Math.sin(t),xx=C*C*c+S*S,xy=C*S*(c-1),yy=S*S*c+C*C,m=Math.cos(a);
